@@ -8,6 +8,7 @@
   "private": true,
   "type": "module",
   "description": "Cross-document clinical hazard detection for DCB0160. Local Gemma reads the corpus; Gemini sees only isolated terms.",
+  "keywords": ["clinical-safety", "dcb0160", "hazard-log", "healthcare-it", "requirements-engineering"],
   "engines": { "node": ">=24" },
   "scripts": {
     "demo": "node server.mjs",
