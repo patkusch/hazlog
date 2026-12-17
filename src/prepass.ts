@@ -144,7 +144,13 @@ export function writeIndex(corpusDir: string, outPath: string): Index {
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const corpusDir = process.argv[2] ?? 'corpus';
   const out = process.argv[3] ?? 'out/index.json';
-  const idx = writeIndex(corpusDir, out);
+  let idx: Index;
+  try {
+    idx = writeIndex(corpusDir, out);
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : String(e));
+    process.exit(2);
+  }
   const pii = idx.identifiable_data.reduce<Record<string, number>>((acc, x) => ((acc[x.kind] = (acc[x.kind] ?? 0) + 1), acc), {});
   console.log(`index: ${idx.files.length} files, ${idx.files.reduce((n, f) => n + f.lines, 0)} lines`);
   console.log(`  requirement ids ${idx.requirement_ids.length}, approvals ${idx.approvals.length}, csv rows ${idx.csv_rows.length}, chat messages ${idx.chat_messages.length}, snomed ${idx.snomed_codes.length}`);

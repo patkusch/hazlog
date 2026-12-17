@@ -63,3 +63,14 @@ test('the pre-pass runs from a folder whose path has a space in it', async () =>
   assert.match(r.stdout, /wrote /);
   assert.ok(existsSync(out));
 });
+
+test('a corpus folder that does not exist is a plain message, not a stack trace', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { join, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const r = spawnSync(process.execPath, ['src/prepass.ts', 'no-such-corpus', '/dev/null'], { cwd: root, encoding: 'utf8' });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /No corpus folder at no-such-corpus/);
+  assert.doesNotMatch(r.stderr, /\n\s+at /);
+});

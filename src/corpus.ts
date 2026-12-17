@@ -7,7 +7,7 @@
  * There is deliberately no import of the Gemini client anywhere in this file,
  * and the Gemini client has no import of this file. See test/boundary.test.ts.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 
@@ -18,6 +18,7 @@ export type Corpus = { dir: string; files: CorpusFile[] };
 const ALLOWED = new Set(['.md', '.csv', '.txt']);
 
 export function loadCorpus(dir: string): Corpus {
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new Error(`No corpus folder at ${dir}`);
   const files: CorpusFile[] = [];
   for (const name of readdirSync(dir).sort()) {
     const path = join(dir, name);

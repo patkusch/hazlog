@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - A CSV cell in quotes that held a comma, such as "Allergy, penicillin", was split in two, so every later column in that row moved one place and showed the wrong value.
 - `make prepass` did nothing at all, without a word, when the project sat in a folder whose path had a space in it or was reached through a folder link.
+- `make prepass` with a corpus folder that does not exist ended in a stack trace. It now says there is no corpus folder there.
 
 ## [0.1.0] - 2026-09-03
 
