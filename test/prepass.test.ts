@@ -47,3 +47,19 @@ test('a quoted comma in a CSV cell stays in that cell, so later columns do not s
   assert.equal(rows[1].code, '1, 2');
   assert.equal(rows[1].owner, 'say "hi" now');
 });
+
+test('the pre-pass runs from a folder whose path has a space in it', async () => {
+  const { mkdtempSync, cpSync, existsSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const { spawnSync } = await import('node:child_process');
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const spaced = join(mkdtempSync(join(tmpdir(), 'hazlog ')), 'my copy');
+  cpSync(join(root, 'src'), join(spaced, 'src'), { recursive: true });
+  const out = join(spaced, 'out', 'index.json');
+  const r = spawnSync(process.execPath, [join(spaced, 'src', 'prepass.ts'), join(root, 'corpus'), out], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /wrote /);
+  assert.ok(existsSync(out));
+});

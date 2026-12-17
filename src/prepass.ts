@@ -8,8 +8,9 @@
  * than model-asserted: later passes may only cite lines that exist here.
  */
 import { loadCorpus, corpusLines, type Corpus } from './corpus.ts';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 type Loc = { file: string; line: number };
 export type Index = {
@@ -139,7 +140,8 @@ export function writeIndex(corpusDir: string, outPath: string): Index {
   return idx;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Compare real paths as URLs: a space in the path is encoded in import.meta.url, and folder links are followed.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const corpusDir = process.argv[2] ?? 'corpus';
   const out = process.argv[3] ?? 'out/index.json';
   const idx = writeIndex(corpusDir, out);
