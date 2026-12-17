@@ -52,8 +52,23 @@ function kindOf(file: string): Index['files'][number]['kind'] {
   return 'other';
 }
 
+/** One CSV line into cells. A cell in double quotes may hold commas, and "" inside it is one quote. */
 function parseCsvLine(s: string): string[] {
-  return s.split(',').map((x) => x.trim());
+  const cells: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < s.length; i += 1) {
+    const ch = s[i];
+    if (quoted) {
+      if (ch === '"' && s[i + 1] === '"') { cell += '"'; i += 1; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"' && cell.trim() === '') { quoted = true; cell = ''; }
+    else if (ch === ',') { cells.push(cell.trim()); cell = ''; }
+    else cell += ch;
+  }
+  cells.push(cell.trim());
+  return cells;
 }
 
 export function buildIndex(corpus: Corpus): Index {

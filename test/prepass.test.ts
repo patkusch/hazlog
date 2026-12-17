@@ -36,3 +36,14 @@ describe('pass 0 index', () => {
     assert.doesNotMatch(json, /Ramasubramanian|Okafor/);
   });
 });
+
+test('a quoted comma in a CSV cell stays in that cell, so later columns do not shift', () => {
+  const corpus = { dir: 'mem', files: [{ file: 'rows.csv', path: 'rows.csv', sha256: '', lines: [
+    'code,name,owner', '716186003,"Allergy, penicillin",Ward 3', '"1, 2",plain,"say ""hi"" now"',
+  ] }] };
+  const rows = buildIndex(corpus).csv_rows;
+  assert.equal(rows[0].name, 'Allergy, penicillin');
+  assert.equal(rows[0].owner, 'Ward 3');
+  assert.equal(rows[1].code, '1, 2');
+  assert.equal(rows[1].owner, 'say "hi" now');
+});

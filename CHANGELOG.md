@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - A test that `run` stops cleanly when the local model server is down.
 
+### Fixed
+- A CSV cell in quotes that held a comma, such as "Allergy, penicillin", was split in two, so every later column in that row moved one place and showed the wrong value.
+
 ## [0.1.0] - 2026-09-03
 
 First version. It finds contradictions across documents that could harm a patient, for the DCB0160 hospital IT safety standard.
