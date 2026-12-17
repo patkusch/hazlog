@@ -5,6 +5,17 @@ import { runPipeline } from './passes.ts';
 import { writeIndex } from './prepass.ts';
 
 const args = process.argv.slice(2);
+const KNOWN = ['--corpus', '--out', '--model'];
+for (let i = 0; i < args.length; i += 2) {
+  if (!KNOWN.includes(args[i])) {
+    console.error(`unknown option ${args[i]}. Use ${KNOWN.join(', ')}, each followed by a value.`);
+    process.exit(2);
+  }
+  if (args[i + 1] === undefined || args[i + 1].startsWith('--')) {
+    console.error(`${args[i]} needs a value.`);
+    process.exit(2);
+  }
+}
 const opt = (k: string, d: string) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const corpusDir = opt('--corpus', 'corpus');
 const outDir = opt('--out', 'out');

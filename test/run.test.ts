@@ -32,3 +32,12 @@ test('it writes nothing when it stops early', () => {
   run({ OLLAMA_HOST: 'http://127.0.0.1:1' }, '--out', out);
   assert.equal(existsSync(out), false);
 });
+
+test('a mistyped option, or one with no value, is refused before anything else happens', () => {
+  for (const args of [['--modle', 'gemma3:12b'], ['--corpus'], ['--out', '--model', 'x']]) {
+    const r = run({ OLLAMA_HOST: 'http://127.0.0.1:1' }, ...args);
+    assert.equal(r.status, 2, args.join(' '));
+    assert.match(r.stderr, /unknown option|needs a value/);
+    assert.doesNotMatch(r.stderr, /Ollama is not reachable/);
+  }
+});
